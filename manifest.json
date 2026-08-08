@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini Auto Allow",
+  "version": "1.2.0",
+  "description": "Clica automaticamente em todos os botões Allow nas abas abertas do Gemini.",
+  "homepage_url": "https://cspgabriel.github.io/gemini-auto-allow/",
+  "permissions": ["scripting"],
+  "host_permissions": ["https://gemini.google.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Reativar em todas as abas do Gemini"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    }
+  ]
+}

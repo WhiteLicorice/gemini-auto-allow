@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemini Auto Allow — aprove automaticamente no Gemini</title>
+  <meta name="description" content="Extensão Chrome local e auditável que clica em todos os botões Allow no Gemini. Leia o risco, veja o código e instale pelo GitHub.">
+  <meta name="theme-color" content="#07110f">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://cspgabriel.github.io/gemini-auto-allow/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307110f'/%3E%3Cpath d='M20 16H12v32h8M44 16h8v32h-8' fill='none' stroke='%2363f2b0' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='m23 32 6 6 13-14' fill='none' stroke='%23f1faf7' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Gemini Auto Allow — seu fluxo continua">
+  <meta property="og:description" content="Autoaprova todos os Allow no Gemini. Código local, escopo explícito e risco documentado.">
+  <meta property="og:url" content="https://cspgabriel.github.io/gemini-auto-allow/">
+  <meta property="og:image" content="https://cspgabriel.github.io/gemini-auto-allow/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Gemini Auto Allow: interface de permissão com Allow aprovado automaticamente">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Gemini Auto Allow",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "Chrome",
+    "softwareVersion": "1.2.0",
+    "description": "Extensão Chrome que clica automaticamente em todos os botões Allow exibidos no Gemini.",
+    "url": "https://cspgabriel.github.io/gemini-auto-allow/",
+    "downloadUrl": "https://github.com/cspgabriel/gemini-auto-allow/archive/refs/heads/main.zip",
+    "codeRepository": "https://github.com/cspgabriel/gemini-auto-allow",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+  }
+  </script>
+  <script>document.documentElement.classList.add('has-js');</script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07110f;
+      --bg-soft: #0a1714;
+      --surface: #0d1c18;
+      --surface-strong: #142823;
+      --text: #f1faf7;
+      --muted: #a9beb8;
+      --faint: #789087;
+      --line: #29443d;
+      --primary: #63f2b0;
+      --primary-ink: #042118;
+      --accent: #77a8ff;
+      --warning: #ffca62;
+      --danger: #ff8178;
+      --glass: rgba(13, 28, 24, .78);
+      --shadow: 0 24px 80px rgba(0, 0, 0, .28);
+      --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      --radius-sm: 10px;
+      --radius-md: 18px;
+      --radius-lg: 28px;
+      --container: min(1180px, calc(100% - 32px));
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4faf7;
+      --bg-soft: #edf6f2;
+      --surface: #ffffff;
+      --surface-strong: #e7f2ed;
+      --text: #10231d;
+      --muted: #506961;
+      --faint: #657d75;
+      --line: #c8dcd4;
+      --primary: #087a50;
+      --primary-ink: #ffffff;
+      --accent: #245fc7;
+      --warning: #8a5400;
+      --danger: #b12820;
+      --glass: rgba(255, 255, 255, .82);
+      --shadow: 0 24px 70px rgba(29, 70, 55, .12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 90% 6%, color-mix(in srgb, var(--accent) 15%, transparent) 0, transparent 28rem),
+        radial-gradient(circle at 4% 24%, color-mix(in srgb, var(--primary) 12%, transparent) 0, transparent 25rem),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    ::selection { background: var(--primary); color: var(--primary-ink); }
+
+    .skip-link {
+      position: fixed; left: 16px; top: -80px; z-index: 999;
+      padding: 12px 16px; background: var(--primary); color: var(--primary-ink);
+      border-radius: var(--radius-sm); font-weight: 800; text-decoration: none;
+    }
+    .skip-link:focus { top: 12px; }
+
+    .container { width: var(--container); margin-inline: auto; }
+    .section { padding: 84px 0; position: relative; }
+    .section.alt { background: color-mix(in srgb, var(--bg-soft) 82%, transparent); border-block: 1px solid var(--line); }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; margin: 0 0 18px;
+      color: var(--primary); font-family: var(--font-mono); font-size: .76rem;
+      font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+    h1, h2, h3 { margin: 0; line-height: 1.08; letter-spacing: -.035em; }
+    h1 { font-size: clamp(2.55rem, 7vw, 5.65rem); max-width: 780px; }
+    h2 { font-size: clamp(2rem, 4.5vw, 3.55rem); max-width: 800px; }
+    h3 { font-size: 1.2rem; letter-spacing: -.02em; }
+    p { margin: 0; }
+    .section-lead { color: var(--muted); font-size: clamp(1rem, 2vw, 1.18rem); max-width: 700px; margin-top: 18px; }
+
+    .nav-shell {
+      position: fixed; z-index: 100; top: 12px; left: 0; right: 0;
+      width: var(--container); margin-inline: auto;
+    }
+    .nav {
+      min-height: 62px; padding: 9px 10px 9px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: var(--glass); border: 1px solid var(--line); border-radius: 16px;
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 35px rgba(0,0,0,.12);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 850; letter-spacing: -.02em; }
+    .brand-mark { width: 34px; height: 34px; color: var(--primary); }
+    .nav-links { display: none; align-items: center; gap: 24px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .86rem; font-weight: 700; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-button {
+      width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+      color: var(--text); background: transparent; border: 1px solid var(--line);
+      border-radius: var(--radius-sm); cursor: pointer;
+    }
+    .icon-button:hover { background: var(--surface-strong); }
+    .sun { display: none; }
+    html[data-theme="light"] .sun { display: block; }
+    html[data-theme="light"] .moon { display: none; }
+
+    .button {
+      min-height: 46px; padding: 12px 18px; border: 1px solid transparent;
+      border-radius: var(--radius-sm); display: inline-flex; align-items: center;
+      justify-content: center; gap: 9px; text-decoration: none; font-weight: 820;
+      cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button.primary { background: var(--primary); color: var(--primary-ink); box-shadow: 0 10px 28px color-mix(in srgb, var(--primary) 28%, transparent); }
+    .button.secondary { color: var(--text); border-color: var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+    .button.small { min-height: 42px; padding: 10px 14px; font-size: .84rem; }
+    .button svg, .icon-button svg { width: 19px; height: 19px; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+    .hero { min-height: 100svh; padding: 112px 0 58px; display: flex; align-items: center; }
+    .hero-grid { display: grid; gap: 46px; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 9px; width: fit-content;
+      padding: 7px 11px; margin-bottom: 20px; border: 1px solid var(--line);
+      border-radius: 999px; color: var(--muted); background: color-mix(in srgb, var(--surface) 75%, transparent);
+      font-family: var(--font-mono); font-size: .73rem; font-weight: 700;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent); }
+    .hero h1 span { color: var(--primary); }
+    .hero-copy { margin-top: 22px; color: var(--muted); font-size: clamp(1.06rem, 2vw, 1.24rem); max-width: 670px; }
+    .hero-actions { display: flex; flex-direction: column; gap: 11px; margin-top: 30px; }
+    .micro-risk { display: flex; gap: 9px; margin-top: 18px; color: var(--warning); font-size: .82rem; max-width: 620px; }
+    .micro-risk svg { flex: 0 0 18px; width: 18px; margin-top: 3px; }
+
+    .demo-shell {
+      position: relative; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 90%, transparent), color-mix(in srgb, var(--surface-strong) 75%, transparent));
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .demo-shell::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 84% 0, color-mix(in srgb, var(--primary) 17%, transparent), transparent 42%); pointer-events: none; }
+    .demo-bar { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 4px 3px 13px; color: var(--faint); font-family: var(--font-mono); font-size: .69rem; }
+    .window-dots { display: flex; gap: 6px; }
+    .window-dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+    .simulation { padding: 16px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 19px; position: relative; }
+    .sim-label { position: absolute; top: 12px; right: 12px; padding: 4px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font-family: var(--font-mono); font-size: .62rem; font-weight: 800; text-transform: uppercase; }
+    .connector { display: flex; align-items: center; gap: 11px; padding-right: 84px; }
+    .connector-icon { width: 39px; height: 39px; border-radius: 11px; display: grid; place-items: center; color: var(--primary-ink); background: var(--primary); }
+    .connector-icon svg { width: 21px; }
+    .connector small { display: block; color: var(--muted); margin-top: 2px; }
+    .request { margin: 20px 0; padding: 13px 14px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; font-family: var(--font-mono); font-size: .79rem; }
+    .sim-actions { display: flex; justify-content: flex-end; align-items: center; gap: 9px; }
+    .sim-btn { min-width: 74px; min-height: 42px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--surface); font-weight: 750; }
+    .sim-btn.allow { color: var(--primary-ink); border-color: transparent; background: var(--primary); }
+    .sim-btn.allowed { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); }
+    .demo-meta { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .demo-stat { padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: color-mix(in srgb, var(--surface) 75%, transparent); }
+    .demo-stat strong { display: block; color: var(--primary); font: 800 1.35rem/1 var(--font-mono); }
+    .demo-stat span { color: var(--faint); font-size: .72rem; }
+    .demo-reset { position: relative; margin: 12px 0 0; padding: 0; border: 0; color: var(--accent); background: none; cursor: pointer; font-weight: 750; font-size: .79rem; }
+
+    .proof-strip { padding-bottom: 52px; }
+    .proof-grid { display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: var(--surface); }
+    .proof-item { min-height: 96px; padding: 18px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .proof-item:nth-child(2n) { border-right: 0; }
+    .proof-item:nth-last-child(-n+2) { border-bottom: 0; }
+    .proof-item strong { display: block; color: var(--text); font: 800 1.35rem/1.1 var(--font-mono); }
+    .proof-item span { display: block; color: var(--muted); font-size: .78rem; margin-top: 7px; }
+
+    .interruptions { display: grid; gap: 14px; margin-top: 38px; }
+    .interrupt-card { display: grid; grid-template-columns: 42px 1fr; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+    .interrupt-index { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--faint); border: 1px dashed var(--line); font: 700 .72rem var(--font-mono); }
+    .interrupt-card.active { border-color: color-mix(in srgb, var(--primary) 50%, var(--line)); }
+    .interrupt-card.active .interrupt-index { color: var(--primary-ink); background: var(--primary); border-style: solid; }
+    .interrupt-card p { color: var(--muted); margin-top: 6px; }
+
+    .steps { display: grid; gap: 14px; margin-top: 42px; counter-reset: step; }
+    .step { counter-increment: step; position: relative; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+    .step::before { content: "0" counter(step); display: block; margin-bottom: 42px; color: var(--primary); font: 800 .77rem var(--font-mono); }
+    .step::after { content: ""; position: absolute; top: 52px; left: 24px; width: 1px; height: 24px; border-left: 1px dashed var(--line); }
+    .step p { color: var(--muted); margin-top: 8px; font-size: .93rem; }
+    .scope-note { margin-top: 20px; padding: 18px 20px; border-left: 3px solid var(--warning); background: color-mix(in srgb, var(--warning) 7%, var(--surface)); color: var(--muted); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .scope-note strong { color: var(--text); }
+
+    .tabs-layout { display: grid; gap: 34px; align-items: center; }
+    .tab-stack { min-height: 320px; position: relative; margin-top: 24px; }
+    .browser-tab {
+      position: absolute; left: 0; right: 0; min-height: 112px; padding: 18px;
+      border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow);
+      transform-origin: center bottom;
+    }
+    .browser-tab:nth-child(1) { top: 0; transform: scale(.9); opacity: .45; }
+    .browser-tab:nth-child(2) { top: 52px; transform: scale(.95); opacity: .72; }
+    .browser-tab:nth-child(3) { top: 108px; }
+    .tab-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tab-name { display: flex; align-items: center; gap: 10px; font-weight: 760; }
+    .tab-name i { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+    .tab-state { color: var(--primary); font: 700 .68rem var(--font-mono); }
+    .tab-line { height: 8px; margin-top: 18px; border-radius: 999px; background: var(--surface-strong); }
+    .tab-line.short { width: 62%; }
+
+    .install-layout { display: grid; gap: 34px; margin-top: 40px; }
+    .install-steps { display: grid; gap: 12px; }
+    .install-step { display: grid; grid-template-columns: 38px 1fr; gap: 13px; align-items: start; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .install-step b { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; color: var(--primary-ink); background: var(--primary); font: 800 .78rem var(--font-mono); }
+    .install-step p { color: var(--muted); margin-top: 3px; font-size: .9rem; }
+    code { font-family: var(--font-mono); }
+    .url-code { padding: 2px 6px; color: var(--accent); border: 1px solid var(--line); border-radius: 6px; background: var(--surface-strong); white-space: nowrap; }
+    .download-card { align-self: start; padding: 26px; border: 1px solid color-mix(in srgb, var(--primary) 38%, var(--line)); border-radius: var(--radius-lg); background: linear-gradient(150deg, color-mix(in srgb, var(--primary) 9%, var(--surface)), var(--surface)); }
+    .download-card .version { color: var(--primary); font: 800 .75rem var(--font-mono); }
+    .download-card h3 { font-size: 1.55rem; margin-top: 10px; }
+    .download-card p { color: var(--muted); margin: 10px 0 20px; }
+    .download-card .button { width: 100%; }
+    .download-card small { display: block; color: var(--faint); margin-top: 12px; text-align: center; }
+
+    .code-layout { display: grid; gap: 28px; align-items: center; margin-top: 38px; }
+    .code-window { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); background: #06100d; box-shadow: var(--shadow); }
+    html[data-theme="light"] .code-window { background: #10231d; }
+    .code-head { min-height: 48px; padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #29443d; color: #a9beb8; font: 700 .72rem var(--font-mono); }
+    .copy-code { padding: 7px 10px; border: 1px solid #29443d; border-radius: 8px; color: #f1faf7; background: transparent; cursor: pointer; font: 700 .7rem var(--font-mono); }
+    pre { margin: 0; padding: 22px; overflow-x: auto; color: #d8ebe5; font: 500 .78rem/1.8 var(--font-mono); tab-size: 2; }
+    .token-key { color: #77a8ff; } .token-string { color: #ffca62; } .token-fn { color: #63f2b0; }
+    .code-points { display: grid; gap: 18px; }
+    .code-point { display: grid; grid-template-columns: 28px 1fr; gap: 12px; }
+    .code-point svg { width: 22px; color: var(--primary); }
+    .code-point p { color: var(--muted); margin-top: 4px; }
+
+    .risk-card { display: grid; gap: 24px; margin-top: 38px; padding: 26px; border: 1px solid color-mix(in srgb, var(--danger) 62%, var(--line)); border-left: 5px solid var(--danger); border-radius: var(--radius-md); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); }
+    .risk-icon { width: 52px; height: 52px; display: grid; place-items: center; color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); border-radius: 14px; }
+    .risk-icon svg { width: 28px; }
+    .risk-copy h3 { font-size: clamp(1.4rem, 3vw, 2rem); }
+    .risk-copy p { color: var(--muted); margin-top: 10px; }
+    .risk-action { padding: 17px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; font-weight: 780; }
+
+    .faq { display: grid; gap: 10px; max-width: 860px; margin-top: 38px; }
+    details { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    details[open] { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); }
+    summary { position: relative; padding: 19px 52px 19px 19px; cursor: pointer; list-style: none; font-weight: 780; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; position: absolute; top: 16px; right: 18px; color: var(--primary); font: 500 1.5rem/1 var(--font-mono); }
+    details[open] summary::after { content: "−"; }
+    details p { padding: 0 19px 20px; color: var(--muted); }
+
+    .final-cta { padding: 90px 0; }
+    .cta-panel { position: relative; padding: clamp(28px, 6vw, 66px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, var(--surface)), var(--surface)); overflow: hidden; }
+    .cta-panel::after { content: "ALLOW"; position: absolute; right: -12px; bottom: -38px; color: color-mix(in srgb, var(--primary) 7%, transparent); font: 900 clamp(5rem, 17vw, 12rem)/1 var(--font-mono); letter-spacing: -.09em; pointer-events: none; }
+    .cta-panel > * { position: relative; z-index: 1; }
+    .cta-panel p { color: var(--muted); max-width: 650px; margin-top: 18px; }
+    .cta-panel .hero-actions { max-width: 560px; }
+
+    footer { padding: 34px 0 44px; border-top: 1px solid var(--line); }
+    .footer-grid { display: grid; gap: 22px; }
+    .footer-note { color: var(--muted); font-size: .8rem; max-width: 560px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-links a { color: var(--muted); font-size: .82rem; }
+    .footer-links a:hover { color: var(--text); }
+    .attribution { color: var(--faint); font-size: .75rem; }
+
+    .has-js [data-animate] { opacity: 0; transform: translateY(18px); }
+    .has-js [data-animate].visible { opacity: 1; transform: translateY(0); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
+
+    @media (min-width: 620px) {
+      .hero-actions { flex-direction: row; flex-wrap: wrap; }
+      .proof-grid { grid-template-columns: repeat(4, 1fr); }
+      .proof-item, .proof-item:nth-child(2n) { border-right: 1px solid var(--line); border-bottom: 0; }
+      .proof-item:last-child { border-right: 0; }
+      .risk-card { grid-template-columns: auto 1fr; }
+      .risk-action { grid-column: 2; }
+      .footer-grid { grid-template-columns: 1fr auto; align-items: end; }
+      .footer-links { justify-content: flex-end; }
+      .attribution { grid-column: 1 / -1; }
+    }
+    @media (min-width: 780px) {
+      .nav-links { display: flex; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .interruptions { grid-template-columns: repeat(3, 1fr); }
+      .install-layout { grid-template-columns: 1.15fr .85fr; }
+      .code-layout { grid-template-columns: 1.18fr .82fr; }
+    }
+    @media (min-width: 900px) {
+      .section { padding: 112px 0; }
+      .hero { padding-top: 126px; }
+      .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(390px, .95fr); gap: 58px; }
+      .steps { grid-template-columns: repeat(4, 1fr); }
+      .tabs-layout { grid-template-columns: .86fr 1.14fr; gap: 76px; }
+      .tabs-layout .tab-stack { order: -1; }
+    }
+    @media (max-width: 520px) {
+      .nav .button.small span { display: none; }
+      .nav .button.small { width: 44px; padding: 0; }
+      .brand span { max-width: 120px; line-height: 1.05; }
+      .hero-actions .button { width: 100%; }
+      .demo-meta { grid-template-columns: 1fr; }
+      .cta-panel .button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      .has-js [data-animate] { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="nav-shell">
+    <nav class="nav" aria-label="Navegação principal">
+      <a class="brand" href="#inicio" aria-label="Gemini Auto Allow — início">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M20 10h-8v44h8M44 10h8v44h-8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="m22 32 7 7 14-16" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Gemini Auto Allow</span>
+      </a>
+      <div class="nav-links">
+        <a href="#funciona">Como funciona</a>
+        <a href="#instalar">Instalar</a>
+        <a href="#risco">Risco</a>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Ativar tema claro" aria-pressed="false">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <a class="button primary small" href="https://github.com/cspgabriel/gemini-auto-allow" target="_blank" rel="noopener">
+          <span>Ver no GitHub</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <main id="conteudo">
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div data-animate>
+          <div class="badge"><i class="status-dot" aria-hidden="true"></i> Chrome Extension · Manifest V3 · v1.2.0</div>
+          <h1>Seu fluxo no Gemini continua. O <span>Allow acontece sozinho.</span></h1>
+          <p class="hero-copy">Uma extensão local e auditável que clica em <strong>todos</strong> os botões com texto exato “Allow” no Gemini, inclusive em frames e em várias abas abertas e carregadas.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="https://github.com/cspgabriel/gemini-auto-allow" target="_blank" rel="noopener">Ver código e instalar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="button secondary" href="https://github.com/cspgabriel/gemini-auto-allow/archive/refs/heads/main.zip">Baixar extensão (.zip) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></a>
+          </div>
+          <p class="micro-risk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17.5v.5"/></svg><span>Ao instalar, você remove a confirmação manual. Isso pode autorizar ações destrutivas. Desative quando não estiver em uso.</span></p>
+        </div>
+
+        <div class="demo-shell" data-animate aria-label="Demonstração simulada do auto Allow">
+          <div class="demo-bar"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span>permission-monitor.local</span></div>
+          <div class="simulation">
+            <span class="sim-label">Simulação</span>
+            <div class="connector">
+              <span class="connector-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 7V4M16 7V4M7 12h10M8 17h8"/><rect x="4" y="7" width="16" height="14" rx="3"/></svg></span>
+              <div><strong>Automation Tool</strong><small>Solicitação de ferramenta fictícia</small></div>
+            </div>
+            <div class="request">Tool: execute_task(…)</div>
+            <div class="sim-actions" aria-hidden="true">
+              <span class="sim-btn">Deny</span>
+              <span class="sim-btn allow" id="demo-allow">Allow</span>
+            </div>
+          </div>
+          <div class="demo-meta" aria-live="polite">
+            <div class="demo-stat"><strong id="allow-count">0</strong><span>Allow nesta simulação</span></div>
+            <div class="demo-stat"><strong id="deny-count">0</strong><span>Deny acionado</span></div>
+          </div>
+          <button class="demo-reset" id="demo-reset" type="button">Reiniciar demonstração</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="proof-strip" aria-label="Evidência de teste local">
+      <div class="container proof-grid">
+        <div class="proof-item"><strong>2</strong><span>Allow clicados no QA local</span></div>
+        <div class="proof-item"><strong>0</strong><span>Deny clicado no mesmo teste</span></div>
+        <div class="proof-item"><strong>Chrome</strong><span>ambiente do teste local</span></div>
+        <div class="proof-item"><strong>2 fontes</strong><span>conectores distintos observados</span></div>
+      </div>
+    </aside>
+
+    <section class="section alt" aria-labelledby="interrupcao-title">
+      <div class="container">
+        <p class="eyebrow">O problema</p>
+        <h2 id="interrupcao-title">A conversa anda. A confirmação interrompe.</h2>
+        <p class="section-lead">Quando você já decidiu supervisionar uma sequência de ferramentas, cada nova aprovação traz a atenção de volta ao mesmo botão.</p>
+        <div class="interruptions" data-animate>
+          <article class="interrupt-card"><span class="interrupt-index">01</span><div><h3>Ferramenta solicita</h3><p>O Gemini pausa para mostrar uma confirmação.</p></div></article>
+          <article class="interrupt-card active"><span class="interrupt-index">02</span><div><h3>Você volta ao Allow</h3><p>A extensão reconhece o texto exato e clica.</p></div></article>
+          <article class="interrupt-card"><span class="interrupt-index">03</span><div><h3>O fluxo continua</h3><p>Sem alterar ou acionar o botão Deny.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="funciona" aria-labelledby="funciona-title">
+      <div class="container">
+        <p class="eyebrow">Como funciona</p>
+        <h2 id="funciona-title">Pouca mágica. Mecânica explícita.</h2>
+        <p class="section-lead">Tudo acontece no navegador, dentro do escopo `https://gemini.google.com/*`.</p>
+        <div class="steps" data-animate>
+          <article class="step"><h3>Mantém a aba carregada</h3><p>O service worker marca abas Gemini abertas como não descartáveis enquanto consegue alcançá-las.</p></article>
+          <article class="step"><h3>Reinjeta o observador</h3><p>O script de conteúdo é restaurado quando necessário nas abas carregadas.</p></article>
+          <article class="step"><h3>Procura “Allow”</h3><p>Observa mudanças e compara o texto ou `aria-label` normalizado do botão.</p></article>
+          <article class="step"><h3>Clica localmente</h3><p>Aciona o elemento visível e habilitado, inclusive em frames permitidos.</p></article>
+        </div>
+        <p class="scope-note"><strong>Limite real:</strong> funciona em múltiplas abas Gemini abertas e carregadas. Não executa sem aba e não recupera uma aba já fechada, descartada ou congelada pelo Chrome.</p>
+      </div>
+    </section>
+
+    <section class="section alt" aria-labelledby="tabs-title">
+      <div class="container tabs-layout">
+        <div class="tab-stack" aria-hidden="true" data-animate>
+          <div class="browser-tab"><div class="tab-head"><span class="tab-name"><i></i> Gemini · pesquisa</span><span class="tab-state">CARREGADA</span></div><div class="tab-line"></div><div class="tab-line short"></div></div>
+          <div class="browser-tab"><div class="tab-head"><span class="tab-name"><i></i> Gemini · automação</span><span class="tab-state">OBSERVANDO</span></div><div class="tab-line"></div><div class="tab-line short"></div></div>
+          <div class="browser-tab"><div class="tab-head"><span class="tab-name"><i></i> Gemini · execução</span><span class="tab-state">AUTO ALLOW ATIVO</span></div><div class="tab-line"></div><div class="tab-line short"></div></div>
+        </div>
+        <div data-animate>
+          <p class="eyebrow">Múltiplas abas</p>
+          <h2 id="tabs-title">Abertas e carregadas. Cada uma observada.</h2>
+          <p class="section-lead">A versão 1.2.0 acompanha várias abas Gemini ao mesmo tempo. É automação no seu Chrome, não um processo em nuvem.</p>
+          <p class="scope-note"><strong>Sem promessa impossível:</strong> fechou a aba ou o Chrome já a descartou/congelou? Não há página ativa para a extensão operar.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="instalar" aria-labelledby="instalar-title">
+      <div class="container">
+        <p class="eyebrow">Instalação manual</p>
+        <h2 id="instalar-title">Do ZIP ao Auto Allow em cinco passos.</h2>
+        <p class="section-lead">A extensão ainda não é distribuída pela Chrome Web Store. Instale como extensão não compactada e revise o código antes.</p>
+        <div class="install-layout">
+          <div class="install-steps" data-animate>
+            <div class="install-step"><b>01</b><div><h3>Baixe o ZIP</h3><p>Use o botão ao lado e extraia a pasta no computador.</p></div></div>
+            <div class="install-step"><b>02</b><div><h3>Abra as extensões</h3><p>Digite <code class="url-code">chrome://extensions</code> na barra do Chrome.</p></div></div>
+            <div class="install-step"><b>03</b><div><h3>Ative o modo desenvolvedor</h3><p>Use a chave exibida no canto superior da página.</p></div></div>
+            <div class="install-step"><b>04</b><div><h3>Carregue sem compactação</h3><p>Selecione a pasta extraída que contém o `manifest.json`.</p></div></div>
+            <div class="install-step"><b>05</b><div><h3>Recarregue o Gemini</h3><p>Mantenha carregadas apenas as abas em que deseja usar a automação.</p></div></div>
+          </div>
+          <aside class="download-card" data-animate>
+            <span class="version">VERSÃO 1.2.0 · CÓDIGO ABERTO</span>
+            <h3>Baixar do GitHub</h3>
+            <p>O pacote é o conteúdo atual da branch principal. Você pode inspecionar cada arquivo antes de carregar no Chrome.</p>
+            <a class="button primary" href="https://github.com/cspgabriel/gemini-auto-allow/archive/refs/heads/main.zip">Baixar extensão (.zip) <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></a>
+            <small>Instalação local · não afiliada ao Google</small>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="codigo" aria-labelledby="codigo-title">
+      <div class="container">
+        <p class="eyebrow">Código auditável</p>
+        <h2 id="codigo-title">A regra cabe na tela.</h2>
+        <p class="section-lead">Sem uma lista escondida de conectores: o critério é o rótulo exato “Allow”, em qualquer confirmação encontrada no escopo autorizado.</p>
+        <div class="code-layout">
+          <div class="code-window" data-animate>
+            <div class="code-head"><span>content.js · trecho</span><button class="copy-code" id="copy-code" type="button">Copiar</button></div>
+            <pre id="code-sample"><span class="token-key">function</span> <span class="token-fn">approveAllButtons</span>() {
+  <span class="token-key">const</span> buttons = document.querySelectorAll(
+    <span class="token-string">"button, [role='button']"</span>
+  );
+
+  <span class="token-key">for</span> (<span class="token-key">const</span> button <span class="token-key">of</span> buttons) {
+    <span class="token-key">if</span> (getButtonLabel(button) !== <span class="token-string">"allow"</span>) <span class="token-key">continue</span>;
+    button.click();
+  }
+}</pre>
+          </div>
+          <div class="code-points" data-animate>
+            <div class="code-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><div><h3>Critério explícito</h3><p>Texto ou `aria-label` normalizado precisa ser exatamente “allow”.</p></div></div>
+            <div class="code-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8v8H8z"/></svg><div><h3>Escopo explícito</h3><p>O manifesto restringe a execução às páginas do Gemini.</p></div></div>
+            <div class="code-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><div><h3>Leitura antes da confiança</h3><p>Confira a implementação completa e o histórico diretamente no repositório.</p></div></div>
+            <a class="button secondary" href="https://github.com/cspgabriel/gemini-auto-allow/blob/main/content.js" target="_blank" rel="noopener">Abrir content.js completo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="risco" aria-labelledby="risco-title">
+      <div class="container">
+        <p class="eyebrow">Risco obrigatório</p>
+        <h2 id="risco-title">Automatizar a permissão também automatiza as consequências.</h2>
+        <div class="risk-card" data-animate>
+          <div class="risk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17.5v.5"/></svg></div>
+          <div class="risk-copy"><h3>Todos os Allow significa todos os Allow.</h3><p>A confirmação manual existe para você revisar a ferramenta e a ação solicitada. Ao removê-la, uma solicitação inesperada pode ser aceita, inclusive uma ação destrutiva em um serviço conectado.</p></div>
+          <div class="risk-action">Use apenas durante fluxos supervisionados. Desative a extensão quando não estiver em uso.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" aria-labelledby="faq-title">
+      <div class="container">
+        <p class="eyebrow">Perguntas frequentes</p>
+        <h2 id="faq-title">Antes de instalar, saiba exatamente o alcance.</h2>
+        <div class="faq">
+          <details><summary>O que a extensão clica?</summary><p>Todo botão visível e habilitado cujo texto ou `aria-label`, após normalização, seja exatamente “Allow” dentro das páginas autorizadas do Gemini. Ela não foi feita para escolher conectores específicos.</p></details>
+          <details><summary>Funciona em várias abas do Gemini?</summary><p>Sim, na versão 1.2.0 ela acompanha múltiplas abas Gemini que estejam abertas e carregadas. O service worker também tenta impedir o descarte automático dessas abas enquanto consegue alcançá-las.</p></details>
+          <details><summary>Funciona com a aba fechada, descartada ou congelada?</summary><p>Não. Não existe execução sem uma página Gemini aberta e carregada. A extensão não recupera uma aba já fechada, descartada ou congelada pelo Chrome.</p></details>
+          <details><summary>Funciona fora do Gemini?</summary><p>Não pelo manifesto fornecido. O escopo declarado é `https://gemini.google.com/*`.</p></details>
+          <details><summary>A extensão envia meus dados?</summary><p>O projeto foi desenhado para executar localmente e o código pode ser auditado no GitHub. Revise o manifesto e todos os arquivos da versão que você pretende instalar.</p></details>
+          <details><summary>Está disponível na Chrome Web Store?</summary><p>Não. A instalação é manual pelo modo desenvolvedor, usando a pasta extraída do GitHub.</p></details>
+          <details><summary>Como pausar?</summary><p>Abra `chrome://extensions` e desligue a chave do Gemini Auto Allow. Reative somente quando quiser voltar a autoaprovar.</p></details>
+          <details><summary>Este projeto é oficial do Google ou Gemini?</summary><p>Não. É um projeto independente e não possui afiliação, endosso ou certificação do Google ou Gemini.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="container">
+        <div class="cta-panel" data-animate>
+          <p class="eyebrow">Decisão informada</p>
+          <h2>Leia o código. Entenda o risco. Instale se fizer sentido.</h2>
+          <p>A extensão é curta, gratuita e reversível. O comportamento é amplo por definição: autoaprovar todos os `Allow` que encontrar no Gemini.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="https://github.com/cspgabriel/gemini-auto-allow" target="_blank" rel="noopener">Abrir repositório <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+            <a class="button secondary" href="https://github.com/cspgabriel/gemini-auto-allow/archive/refs/heads/main.zip">Baixar ZIP</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div><a class="brand" href="#inicio"><svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M20 10h-8v44h8M44 10h8v44h-8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="m22 32 7 7 14-16" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Gemini Auto Allow</span></a><p class="footer-note">Projeto independente. Não afiliado, endossado ou certificado pelo Google ou Gemini.</p></div>
+      <nav class="footer-links" aria-label="Links do rodapé"><a href="https://github.com/cspgabriel/gemini-auto-allow">GitHub</a><a href="https://github.com/cspgabriel/gemini-auto-allow/blob/main/LICENSE">Licença</a><a href="https://github.com/cspgabriel/gemini-auto-allow/blob/main/PRIVACY.md">Privacidade</a><a href="https://github.com/cspgabriel/gemini-auto-allow/blob/main/SECURITY.md">Segurança</a></nav>
+      <p class="attribution">© 2026 Gemini Auto Allow · Landing page por <a href="https://gui.marketing/?utm_source=esc-skills&amp;utm_medium=deliverable&amp;utm_campaign=guimkt-landing-page&amp;utm_content=footer" target="_blank" rel="noopener">Gui MKT</a></p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      const savedTheme = localStorage.getItem('gaa-theme');
+      const systemLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+
+      const setTheme = (theme) => {
+        root.dataset.theme = theme;
+        const isLight = theme === 'light';
+        themeToggle.setAttribute('aria-pressed', String(isLight));
+        themeToggle.setAttribute('aria-label', isLight ? 'Ativar tema escuro' : 'Ativar tema claro');
+        themeMeta.setAttribute('content', isLight ? '#f4faf7' : '#07110f');
+      };
+
+      setTheme(savedTheme || (systemLight ? 'light' : 'dark'));
+      themeToggle.addEventListener('click', () => {
+        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+        setTheme(next);
+        localStorage.setItem('gaa-theme', next);
+      });
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const animated = document.querySelectorAll('[data-animate]');
+      if (reducedMotion || !('IntersectionObserver' in window)) {
+        animated.forEach((element) => element.classList.add('visible'));
+      } else {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.13, rootMargin: '0px 0px -30px' });
+        animated.forEach((element) => observer.observe(element));
+      }
+
+      const demoAllow = document.getElementById('demo-allow');
+      const allowCount = document.getElementById('allow-count');
+      const demoReset = document.getElementById('demo-reset');
+      let demoTimer;
+
+      const runDemo = () => {
+        window.clearTimeout(demoTimer);
+        demoAllow.textContent = 'Allow';
+        demoAllow.className = 'sim-btn allow';
+        allowCount.textContent = '0';
+        demoTimer = window.setTimeout(() => {
+          demoAllow.textContent = 'Allowed';
+          demoAllow.className = 'sim-btn allowed';
+          allowCount.textContent = '1';
+        }, reducedMotion ? 20 : 1350);
+      };
+
+      demoReset.addEventListener('click', runDemo);
+      runDemo();
+
+      const copyButton = document.getElementById('copy-code');
+      copyButton.addEventListener('click', async () => {
+        const sample = document.getElementById('code-sample').textContent;
+        try {
+          await navigator.clipboard.writeText(sample);
+          copyButton.textContent = 'Copiado';
+          window.setTimeout(() => { copyButton.textContent = 'Copiar'; }, 1600);
+        } catch {
+          copyButton.textContent = 'Selecione o código';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
