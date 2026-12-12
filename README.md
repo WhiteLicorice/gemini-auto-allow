@@ -60,6 +60,33 @@ Depois de alterar `content.js` ou `manifest.json`:
 2. Clique em **Recarregar** na extensão.
 3. Atualize o Gemini com `Ctrl+R`.
 
+## Agent skills
+
+This repository carries pinned third-party agent skills as shallow submodules
+under `.vendored/`, with committed copies under `.agents/skills/` and
+`.claude/skills/`. Do not edit the copied skill folders by hand; always update
+them through the sync scripts.
+
+| Skill | Submodule | Upstream | License |
+| --- | --- | --- | --- |
+| `ponytail` | `.vendored/ponytail` | <https://github.com/DietrichGebert/ponytail.git> | MIT |
+| `humanizer` | `.vendored/humanizer` | <https://github.com/blader/humanizer.git> | MIT |
+| `impeccable` | `.vendored/impeccable` | <https://github.com/pbakaus/impeccable.git> | Apache-2.0 |
+
+Re-copy the pinned commit for a skill (`<name>` is `ponytail`, `humanizer`, or `impeccable`):
+
+```bash
+bash .vendored/<name>-sync.sh
+pwsh -File .vendored/<name>-sync.ps1
+```
+
+Move the submodule pin to the upstream tip and re-copy:
+
+```bash
+bash .vendored/<name>-sync.sh --update
+pwsh -File .vendored/<name>-sync.ps1 -Update
+```
+
 ## Aviso de marca
 
 Projeto independente, sem afiliação ou endosso do Google ou do Gemini.

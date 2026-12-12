@@ -1,0 +1,4 @@
+.vendored/** linguist-vendored
+.agents/** linguist-vendored
+.claude/** linguist-vendored
+/.vendored/*.sh text eol=lf
