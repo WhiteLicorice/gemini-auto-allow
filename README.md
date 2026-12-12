@@ -29,8 +29,9 @@ extensão antes de atualizar a página do Gemini.
 
 - O content script roda somente em `https://gemini.google.com/*` e frames
   relacionados.
-- Um service worker reinjeta o detector nas abas do Gemini já abertas e marca
-  essas abas como não descartáveis automaticamente.
+- Um service worker reinjeta o detector nas abas do Gemini já abertas, marca
+  essas abas como não descartáveis automaticamente e recarrega as abas abertas
+  do Gemini a cada 30 minutos via `chrome.alarms`.
 - Procura elementos `button` ou `[role="button"]` cujo texto ou `aria-label`
   seja exatamente `Allow`.
 - Clica uma única vez em cada botão encontrado.

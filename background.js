@@ -1,5 +1,7 @@
 const GEMINI_URL_PATTERN = "https://gemini.google.com/*";
 const GEMINI_ORIGIN = "https://gemini.google.com/";
+const REFRESH_ALARM_NAME = "refresh-gemini-tabs";
+const REFRESH_INTERVAL_MINUTES = 30;
 
 function isGeminiUrl(url) {
   return typeof url === "string" && url.startsWith(GEMINI_ORIGIN);
@@ -37,12 +39,35 @@ async function armAllGeminiTabs() {
   });
 }
 
+async function ensureRefreshAlarm() {
+  const existing = await chrome.alarms.get(REFRESH_ALARM_NAME);
+  if (existing && existing.periodInMinutes === REFRESH_INTERVAL_MINUTES) return;
+
+  await chrome.alarms.create(REFRESH_ALARM_NAME, {
+    periodInMinutes: REFRESH_INTERVAL_MINUTES
+  });
+}
+
+async function refreshTab(tab) {
+  if (!tab.id || !isGeminiUrl(tab.url) || tab.discarded) return false;
+
+  await chrome.tabs.reload(tab.id);
+  return true;
+}
+
+async function refreshAllGeminiTabs() {
+  const tabs = await chrome.tabs.query({ url: GEMINI_URL_PATTERN });
+  await Promise.allSettled(tabs.map(refreshTab));
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   schedule(armAllGeminiTabs());
+  schedule(ensureRefreshAlarm());
 });
 
 chrome.runtime.onStartup.addListener(() => {
   schedule(armAllGeminiTabs());
+  schedule(ensureRefreshAlarm());
 });
 
 chrome.action.onClicked.addListener(() => {
@@ -59,4 +84,11 @@ chrome.tabs.onRemoved.addListener(() => {
   schedule(armAllGeminiTabs());
 });
 
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name !== REFRESH_ALARM_NAME) return;
+
+  schedule(refreshAllGeminiTabs());
+});
+
 schedule(armAllGeminiTabs());
+schedule(ensureRefreshAlarm());

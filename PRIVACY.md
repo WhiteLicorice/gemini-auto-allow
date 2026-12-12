@@ -8,7 +8,7 @@ acessível `Allow`.
 
 ## Dados coletados ou transmitidos
 
-A versão 1.2.0 não:
+A versão 1.3.0 não:
 
 - coleta dados pessoais;
 - usa analytics;
